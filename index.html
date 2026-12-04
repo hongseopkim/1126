@@ -400,6 +400,34 @@ body.tf-code-locked #tfAccessGate{display:flex}
 #s26 .farewell-slogan{font-family:var(--font-medium);font-size:2.65cqw;line-height:1.45;letter-spacing:-.025em;color:#302b2d;margin:0 0 1.2cqw;word-break:keep-all}
 #s26 .farewell-note{font-family:var(--font-light);font-size:1.65cqw;line-height:1.6;color:#686164;word-break:keep-all}
 @media(max-width:850px){body.reading #s26 .content{min-height:60dvh;overflow:visible;gap:0}body.reading #s26 .farewell-kicker{font-size:12px;margin-bottom:16px}body.reading #s26 .farewell-line{width:64px;height:3px;margin-bottom:24px}body.reading #s26 .farewell-title{font-size:clamp(38px,10vw,64px);margin-bottom:24px}body.reading #s26 .farewell-slogan{font-size:22px;margin-bottom:12px}body.reading #s26 .farewell-note{font-size:15px}}
+</style><style id="tfFontStyle">
+@font-face{font-family:"SCK Local Light";src:local("세이브더칠드런 Light"),local("SavetheChildren Light");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"SCK Local Medium";src:local("세이브더칠드런 Medium"),local("SavetheChildren Medium");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"SCK Local Bold";src:local("세이브더칠드런 Bold"),local("SavetheChildren Bold");font-weight:400;font-style:normal;font-display:swap}
+:root[data-tf-font="sck"]{--font-light:"SCK Local Light","세이브더칠드런 Light","SavetheChildren Light","Noto Sans KR","Malgun Gothic",sans-serif;--font-medium:"SCK Local Medium","세이브더칠드런 Medium","SavetheChildren Medium","Noto Sans KR","Malgun Gothic",sans-serif;--font-bold:"SCK Local Bold","세이브더칠드런 Bold","SavetheChildren Bold","Noto Sans KR","Malgun Gothic",sans-serif}
+:root[data-tf-font="malgun"]{--font-light:"Malgun Gothic","맑은 고딕",sans-serif;--font-medium:var(--font-light);--font-bold:var(--font-light)}
+:root[data-tf-font="noto"]{--font-light:"Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;--font-medium:var(--font-light);--font-bold:var(--font-light)}
+:root[data-tf-font="system"]{--font-light:system-ui,"Malgun Gothic",sans-serif;--font-medium:var(--font-light);--font-bold:var(--font-light)}
+:root[data-tf-font="sck"][data-sck-available="true"] #deck .slide :is(h1,h2){font-family:var(--font-bold);font-weight:400}
+:root[data-tf-font="sck"][data-sck-available="true"] #deck .slide h3{font-family:var(--font-medium);font-weight:400}
+#deck .slide svg text{font-family:var(--font-medium)}
+#tfFontDialog{width:min(32rem,calc(100% - 1.5rem));max-height:85dvh;overflow:auto;padding:1.25rem;border:1px solid #ded9da;border-top:4px solid var(--red);border-radius:9px;background:white;color:var(--ink);font-family:var(--font-light)}
+#tfFontDialog::backdrop{background:#241a1a77}
+#tfFontDialog h2{font-size:1.3rem;margin:0 0 .5rem;font-family:var(--font-bold)}
+#tfFontDialog p{font-size:.88rem;line-height:1.55;margin:.5rem 0}
+#tfFontOptions{display:grid;gap:.5rem;margin:1rem 0}
+#tfFontOptions label{display:flex;align-items:center;gap:.6rem;border:1px solid #ddd;border-radius:6px;padding:.7rem;cursor:pointer}
+#tfFontOptions label:has(input:checked){border-color:var(--red);background:#fff6f5}
+#tfFontOptions input{accent-color:var(--red)}
+#tfFontPreview{border:1px solid #e0deda;border-left:3px solid var(--red);padding:1rem;line-height:1.6}
+#tfFontPreview b,#tfFontPreview span,#tfFontPreview small{display:block}
+#tfFontPreview b{font-size:1.4rem}
+#tfFontPreview span{font-size:1.05rem}
+#tfFontPreview small{font-size:.88rem}
+#tfFontStatus{color:#615a57;min-height:2.7em}
+#tfFontActions{display:flex;justify-content:flex-end;gap:.5rem;margin-top:.8rem}
+#tfFontActions button{padding:.55rem .9rem;border:1px solid #ddd;border-radius:6px;background:white;font:inherit;cursor:pointer}
+#tfFontActions button:last-child{background:var(--red);border-color:var(--red);color:white}
 </style></head>
 <body class="tf-code-locked"><div id="tfAccessGate" role="dialog" aria-modal="true" aria-labelledby="tfGateTitle"><form class="tf-gate-panel" id="tfGateForm"><small>SCK AI CHATBOT TF</small><h1 id="tfGateTitle">2026 사례관리 AI 챗봇<br>TF 최종평가회</h1><p>2026.12.17. · 내부 발표자료<br>안내받은 접속코드를 입력해 주세요.</p><label for="tfGateCode">접속코드</label><input id="tfGateCode" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off" autofocus><button type="submit">발표자료 열기</button><div id="tfGateError" role="alert"></div></form></div>
 <script>
@@ -443,7 +471,7 @@ body.tf-code-locked #tfAccessGate{display:flex}
 <button aria-haspopup="dialog" id="saveLayoutSettings" type="button">설정</button>
 </div>
 <dialog aria-labelledby="saveDeckSettingsTitle" id="saveDeckSettings">
-<h2 id="saveDeckSettingsTitle">발표 설정</h2>
+<h2 id="saveDeckSettingsTitle">발표 설정</h2><button type="button" id="tfFontOpen" aria-haspopup="dialog">글씨체 전환</button>
 <button aria-haspopup="dialog" data-open-layout="" type="button">시각화 및 구조 변경</button><button hidden="" id="chartModeButton" type="button">종합성과 차트 보기 변경</button>
 <form method="dialog"><button>닫기</button></form>
 </dialog>
@@ -1137,5 +1165,9 @@ let selected=null;function clear(){if(selected)selected.setAttribute('aria-press
  document.addEventListener('visibilitychange',()=>{if(document.hidden)machines.forEach(m=>m.stop());});reduce.addEventListener('change',()=>machines.forEach(m=>m.stop()));window.addEventListener('beforeprint',()=>machines.forEach(m=>m.stop()));
 })();
 </script>
-</body>
+<dialog id="tfFontDialog" aria-labelledby="tfFontTitle"><h2 id="tfFontTitle">전체 장표 글씨체 전환</h2><p>슬라이드 제목 Bold · 소제목 Medium · 본문 Light 기준을 유지합니다.</p><div id="tfFontOptions"><label><input type="radio" name="tfFontMode" value="sck">세이브더칠드런 (기관 서체)</label><label><input type="radio" name="tfFontMode" value="malgun">맑은 고딕</label><label><input type="radio" name="tfFontMode" value="noto">Noto Sans KR</label><label><input type="radio" name="tfFontMode" value="system">기기 기본 서체</label></div><div id="tfFontPreview"><b>사례관리 AI 챗봇 TF</b><span>현장의 경험을, 우리의 기준으로.</span><small>기록의 품질과 일관성을 높입니다. 2026 · 3.68점</small></div><p id="tfFontStatus" role="status" aria-live="polite">기관 서체 확인 중...</p><div id="tfFontActions"><button type="button" id="tfFontCancel">취소</button><button type="button" id="tfFontSave">저장 및 전체 적용</button></div></dialog><script id="tfFontScript">
+(()=>{const root=document.documentElement,dialog=document.getElementById('tfFontDialog'),open=document.getElementById('tfFontOpen'),status=document.getElementById('tfFontStatus'),preview=document.getElementById('tfFontPreview'),key='sck1217-font-mode-v1';const modes={sck:['"SCK Local Bold","세이브더칠드런 Bold","SavetheChildren Bold","Malgun Gothic",sans-serif','"SCK Local Medium","세이브더칠드런 Medium","SavetheChildren Medium","Malgun Gothic",sans-serif','"SCK Local Light","세이브더칠드런 Light","SavetheChildren Light","Malgun Gothic",sans-serif'],malgun:['"Malgun Gothic","맑은 고딕",sans-serif'],noto:['"Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif'],system:['system-ui,"Malgun Gothic",sans-serif']};let mode='sck',availability=null;try{const saved=localStorage.getItem(key);if(Object.hasOwn(modes,saved))mode=saved}catch(e){}function apply(m){root.dataset.tfFont=m;mode=m;open.textContent='글씨체 전환 · '+({sck:'기관 서체',malgun:'맑은 고딕',noto:'Noto Sans KR',system:'기기 기본'}[m]);}function updatePreview(){const m=dialog.querySelector('[name=tfFontMode]:checked').value;const f=modes[m];[...preview.children].forEach((e,i)=>{e.style.fontFamily=f[i]||f[0];e.style.fontWeight=m==='sck'&&availability===true?'400':i===0?'700':i===1?'500':'400'});status.textContent=m==='sck'?(availability===null?'기관 서체 설치 여부 확인 중…':availability?'기관 서체 3종 확인 · 현재 기기에서 사용 가능합니다.':'기관 서체 3종 중 일부 또는 전체를 읽을 수 없습니다. 기관 PC에 정식 서체를 설치하면 적용되며, 현재는 대체 서체가 사용될 수 있습니다.'):'선택한 서체가 기기에 없으면 사용 가능한 대체 서체로 표시됩니다.';}
+apply(mode);Promise.all(['SCK Local Light','SCK Local Medium','SCK Local Bold'].map(n=>document.fonts.load('400 16px "'+n+'"','한글 123').then(f=>f.length>0&&f.every(x=>x.status==='loaded')).catch(()=>false))).then(v=>{availability=v.every(Boolean);root.dataset.sckAvailable=String(availability);if(dialog.open)updatePreview()}).catch(()=>{availability=false;root.dataset.sckAvailable='false';if(dialog.open)updatePreview()});
+open.addEventListener('click',()=>{document.getElementById('saveDeckSettings').close();dialog.querySelectorAll('[name=tfFontMode]').forEach(e=>e.checked=e.value===mode);updatePreview();dialog.showModal()});dialog.addEventListener('change',updatePreview);document.getElementById('tfFontCancel').onclick=()=>dialog.close();document.getElementById('tfFontSave').onclick=()=>{apply(dialog.querySelector('[name=tfFontMode]:checked').value);try{localStorage.setItem(key,mode)}catch(e){}dialog.close();window.dispatchEvent(new Event('resize'));};})();
+</script></body>
 </html>
