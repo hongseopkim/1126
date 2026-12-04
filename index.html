@@ -552,6 +552,14 @@ body:not(.reading) #s19 .flowitem:before{top:-1.55cqw}
 .edu-asset p{font-size:1.07cqw;line-height:1.4;margin:.2cqw 0 0;color:#555;word-break:keep-all;overflow-wrap:break-word;text-wrap:pretty}
 #s19 .edu-assets-note{font-size:1.02cqw;line-height:1.35;color:#786c67;margin:.55cqw 0 0;word-break:keep-all}
 @media(max-width:850px){body.reading #s19 .content{gap:14px}body.reading #s19 .edu-map>div:not(.edu-connector){padding:12px;gap:10px}body.reading #s19 .edu-map .v5-icon{width:28px;height:28px}body.reading #s19 .edu-map h3{font-size:17px;margin:4px 0}body.reading #s19 .edu-map p{font-size:14px}body.reading .edu-assets{padding:12px}body.reading .edu-assets-grid{grid-template-columns:1fr;gap:8px}body.reading .edu-assets-head{margin-bottom:10px}body.reading .edu-assets-head b{font-size:16px}body.reading .edu-assets-head span{font-size:12px}body.reading .edu-asset{gap:8px;padding:10px}body.reading .edu-asset svg{width:24px;height:24px}body.reading .edu-asset b{font-size:15px}body.reading .edu-asset p{font-size:13px;margin-top:4px}body.reading #s19 .edu-assets-note{font-size:12px;margin-top:8px}body.reading #s18 .output-node h3{justify-content:flex-start;min-height:0}body.reading #s18 .output-node p{min-height:0}}
+</style><style id="tfMultilineStyle">
+#deck .slide [data-edit-text]{white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word}
+#deck .slide :is(.review-item p,.review-item b,.output-node p,.edu-asset p,.flowitem p,.retro-points p,.trans-step p){text-wrap:balance;line-break:strict}
+#deck .slide [data-edit-text][contenteditable]{text-wrap:wrap;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word}
+#deck .slide .review-item>div{flex:1;min-width:0}
+#deck .slide .review-item p{line-height:1.48}
+.edit-announcement.is-editing{position:fixed;z-index:2000;left:50%;bottom:clamp(48px,8vh,80px);transform:translateX(-50%);width:max-content;max-width:calc(100vw - 28px);height:auto;padding:9px 14px;overflow:visible;clip-path:none;white-space:normal;word-break:keep-all;text-align:center;background:#292525;color:white;border-radius:6px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 3px 14px #0002;pointer-events:none}
+@media print{.edit-announcement.is-editing{display:none!important}}
 </style></head>
 <body class="tf-code-locked"><div id="tfAccessGate" role="dialog" aria-modal="true" aria-labelledby="tfGateTitle"><form class="tf-gate-panel" id="tfGateForm"><small>SCK AI CHATBOT TF</small><h1 id="tfGateTitle">2026 사례관리 AI 챗봇<br>TF 최종평가회</h1><p>2026.12.17. · 내부 발표자료<br>안내받은 접속코드를 입력해 주세요.</p><label for="tfGateCode">접속코드</label><input id="tfGateCode" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off" autofocus><button type="submit">발표자료 열기</button><div id="tfGateError" role="alert"></div></form></div>
 <script>
@@ -796,6 +804,7 @@ body:not(.reading) #s19 .flowitem:before{top:-1.55cqw}
       const restored = edits[key];
       if (restored?.original === original && typeof restored.value === "string") text.textContent = restored.value;
       text.tabIndex = 0;
+      if (!text.title) text.title = "더블클릭하여 편집 · Enter 줄바꿈 · Ctrl+Enter 저장 · Esc 취소";
 
       let previousText;
       function begin() {
@@ -811,17 +820,19 @@ body:not(.reading) #s19 .flowitem:before{top:-1.55cqw}
         const selection = window.getSelection();
         selection?.removeAllRanges();
         selection?.addRange(caret);
-        announcement.textContent = "문구 편집 중. Enter로 적용, Escape로 취소합니다.";
+        announcement.textContent = "Enter / Shift+Enter: 줄바꿈 · Ctrl+Enter (Mac: Cmd+Enter): 저장 · Esc: 취소";
+        announcement.classList.add("is-editing");
       }
 
       function finish(apply) {
         if (active !== text) return;
         active = null;
-        const plain = (text.innerText ?? text.textContent).trim();
+        announcement.classList.remove("is-editing");
+        const plain = (text.innerText ?? text.textContent).replace(/\r\n?/g, "\n").trim();
         const value = apply && plain ? plain : previousText;
         text.removeAttribute("contenteditable");
         text.textContent = value;
-        if(text.matches('h1,h2')){slide.dataset.title=value;const idx=Array.from(deck.querySelectorAll('.slide')).indexOf(slide);const a=document.querySelectorAll('#toc a')[idx];if(a)a.textContent=value;const s=document.querySelectorAll('.sidelink span')[idx];if(s)s.textContent=value;}
+        if(text.matches('h1,h2')){const navTitle=value.replace(/\s+/g,' ').trim();slide.dataset.title=navTitle;const idx=Array.from(deck.querySelectorAll('.slide')).indexOf(slide);const a=document.querySelectorAll('#toc a')[idx];if(a)a.textContent=navTitle;const s=document.querySelectorAll('.sidelink span')[idx];if(s)s.textContent=navTitle;}
         if (value === previousText) {
           announcement.textContent = apply ? "문구를 유지했습니다." : "문구 편집을 취소했습니다.";
           return;
@@ -849,7 +860,12 @@ body:not(.reading) #s19 .flowitem:before{top:-1.55cqw}
       text.addEventListener("blur", () => finish(true));
       text.addEventListener("keydown", event => {
         if (event.isComposing || event.keyCode === 229) return;
-        if (active === text && (event.key === "Enter" || event.key === "Escape")) {
+        if (active === text && event.key === "Enter" && !event.ctrlKey && !event.metaKey) {
+          // Native plaintext-only editing inserts a line break and preserves IME/undo.
+          event.stopPropagation();
+          return;
+        }
+        if (active === text && (event.key === "Escape" || (event.key === "Enter" && (event.ctrlKey || event.metaKey)))) {
           event.preventDefault();
           event.stopPropagation();
           finish(event.key === "Enter");
