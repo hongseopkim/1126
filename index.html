@@ -766,6 +766,15 @@ body:not(.reading) #deck #s03 .shift-grid{flex:0 0 auto}
   }
 
   function navigate(direction) {
+    const demo = slides[index].querySelector('[data-hub-demo]');
+    if (demo) {
+      const stages = Array.from(demo.querySelectorAll('[data-hub-jump]'));
+      const current = stages.findIndex(button => button.getAttribute('aria-current') === 'step');
+      if (current >= 0 && stages[current + direction]) {
+        stages[current + direction].click();
+        return;
+      }
+    }
     if(autoMotion){
       const dest=index+direction;
       if(dest>=0&&dest<slides.length){const was=slides[index].contains(document.activeElement);show(dest,stepsFor[dest]);if(was||document.activeElement?.disabled)focusHeading(slides[dest]);}return;
@@ -1230,7 +1239,17 @@ for(const b of document.querySelectorAll('[data-demo]')){b.onclick=()=>{let id=b
 for(const b of document.querySelectorAll('[data-reset-demo]'))b.onclick=()=>{let id=b.dataset.resetDemo;document.querySelectorAll('[data-demo-box="'+id+'"] [data-demo-step]').forEach(x=>x.classList.remove('revealed'));let start=document.querySelector('[data-demo="'+id+'"]');start.textContent='시연 단계 진행 ▶';start.disabled=false};
 
 </script><dialog class="data-dialog" id="chartModeDialog"><h2>종합성과 차트 보기 변경</h2><p>비교 가능한 평균 평가점수와 누락값을 그대로 유지합니다.</p><div class="chartmode-panel"><label><input name="chartmode" type="radio" value="default"/> 세로 막대 + 표 (기본)</label><label><input name="chartmode" type="radio" value="horizontal"/> 가로 막대 + 표</label><label><input name="chartmode" type="radio" value="table"/> 표 중심</label><label><input name="chartmode" type="radio" value="graph"/> 그래프 중심</label></div><div class="chartmode-preview"><div><b>그래프</b><div class="sample-bars"><i style="height:45%"></i><i style="height:76%"></i><i style="height:60%"></i></div></div><div><b>표</b><div class="sample-table">지표　1차　2차　3차<br/>평가　—　—　—</div></div></div><div class="actions"><button id="chartModeCancel">취소</button><button class="primary" id="chartModeSave">저장</button></div></dialog><script>
-(()=>{const side=document.querySelector('#side'),btn=document.querySelector('#chartModeButton'),dialog=document.querySelector('#chartModeDialog');let mode='default';try{mode=localStorage.getItem('tf-final-chart-mode')||'default'}catch{};function apply(){document.body.classList.toggle('chart-alt',mode==='horizontal');document.body.classList.toggle('chart-only-table',mode==='table');document.body.classList.toggle('chart-only-graph',mode==='graph');document.querySelectorAll('.ratingcol button').forEach(b=>{b.style.setProperty('--barpct',b.style.height);b.dataset.chartFocusAxis=mode==='horizontal'?'y':'x'})}apply();const orig=redraw;redraw=function(){orig();apply()};const obs=new MutationObserver(()=>{btn.hidden=document.querySelector('#s13').hidden});obs.observe(document.querySelector('#s13'),{attributes:true,attributeFilter:['hidden']});btn.hidden=document.querySelector('#s13').hidden;btn.onclick=()=>{document.querySelector('#saveDeckSettings').close();dialog.querySelectorAll('[name=chartmode]').forEach(x=>x.checked=x.value===mode);dialog.showModal()};document.querySelector('#chartModeCancel').onclick=()=>dialog.close();document.querySelector('#chartModeSave').onclick=()=>{mode=dialog.querySelector('[name=chartmode]:checked').value;try{localStorage.setItem('tf-final-chart-mode',mode)}catch{}apply();dialog.close()};document.querySelector('#readMode').onclick=()=>{document.body.classList.toggle('reading');document.querySelector('#readMode').textContent=document.body.classList.contains('reading')?'발표 모드':'읽기 모드'};
+(()=>{const side=document.querySelector('#side'),btn=document.querySelector('#chartModeButton'),dialog=document.querySelector('#chartModeDialog');let mode='default';try{mode=localStorage.getItem('tf-final-chart-mode')||'default'}catch{};function apply(){document.body.classList.toggle('chart-alt',mode==='horizontal');document.body.classList.toggle('chart-only-table',mode==='table');document.body.classList.toggle('chart-only-graph',mode==='graph');document.querySelectorAll('.ratingcol button').forEach(b=>{b.style.setProperty('--barpct',b.style.height);b.dataset.chartFocusAxis=mode==='horizontal'?'y':'x'})}apply();const orig=redraw;redraw=function(){orig();apply()};const obs=new MutationObserver(()=>{btn.hidden=document.querySelector('#s13').hidden});obs.observe(document.querySelector('#s13'),{attributes:true,attributeFilter:['hidden']});btn.hidden=document.querySelector('#s13').hidden;btn.onclick=()=>{document.querySelector('#saveDeckSettings').close();dialog.querySelectorAll('[name=chartmode]').forEach(x=>x.checked=x.value===mode);dialog.showModal()};document.querySelector('#chartModeCancel').onclick=()=>dialog.close();document.querySelector('#chartModeSave').onclick=()=>{mode=dialog.querySelector('[name=chartmode]:checked').value;try{localStorage.setItem('tf-final-chart-mode',mode)}catch{}apply();dialog.close()};const readingWidth=matchMedia('(max-width:850px)');
+const readingButton=document.querySelector('#readMode');
+let readingChoice;
+function applyReadingMode(){
+  const enabled=readingWidth.matches && (readingChoice ?? true);
+  document.body.classList.toggle('reading',enabled);
+  readingButton.textContent=enabled?'발표 모드':'읽기 모드';
+}
+readingButton.onclick=()=>{readingChoice=!document.body.classList.contains('reading');applyReadingMode();};
+readingWidth.addEventListener('change',applyReadingMode);
+applyReadingMode();
 let selected=null;function clear(){if(selected)selected.setAttribute('aria-pressed','false');selected=null}function toggle(point){let same=point===selected;clear();if(!same){selected=point;point.setAttribute('aria-pressed','true')}}document.addEventListener('click',e=>{let p=e.target.closest('.stack button,.ratingchart button');if(p){e.stopPropagation();if(e.detail<2)toggle(p)}else clear()},true);document.addEventListener('keydown',e=>{let p=e.target.closest('.stack button,.ratingchart button');if(p&&['Enter',' ','F2'].includes(e.key)){e.preventDefault();e.stopPropagation();if(e.key==='F2')openData();else toggle(p)}if(e.key==='Escape')clear()},true);document.addEventListener('dblclick',e=>{if(e.target.closest('.stack button,.ratingchart button,.kpi strong')){e.preventDefault();clear();openData()}});document.addEventListener('keydown',e=>{if(e.key==='F2'&&e.target.closest('.kpi strong')){e.preventDefault();openData()}});window.addEventListener('hashchange',clear);new MutationObserver(clear).observe(document.querySelector('#deck'),{subtree:true,attributes:true,attributeFilter:['hidden']});
 })();</script><script>
 (()=>{
@@ -1329,7 +1348,7 @@ let selected=null;function clear(){if(selected)selected.setAttribute('aria-press
   function play(){if(playing){stop();completeTyping();return;}stop();completeTyping();playing=true;auto.textContent='Ⅱ 일시정지';auto.setAttribute('aria-pressed','true');function advance(n){if(!playing)return;const delay=render(n);if(n===panels.length-1){later(()=>{playing=false;auto.textContent='▶ 다시 자동 시연';auto.setAttribute('aria-pressed','false');},Math.max(1800,delay+900));return;}later(()=>advance(n+1),Math.max(n===0?1500:n===2||n===4?3500:1900,delay+1150));}advance(0);}
   jumps.forEach(b=>b.onclick=()=>goto(+b.dataset.hubJump));next.onclick=()=>goto(stage+1);auto.onclick=play;reset.onclick=()=>goto(0);
   el.addEventListener('click',e=>{const b=e.target.closest('[data-hub-attachment]');if(b){const info=d.files[+b.dataset.hubAttachment],dialog=el.querySelector('dialog');dialog.querySelector('.hub-input-name').textContent=info[0];dialog.querySelector('pre').textContent=info[1];dialog.showModal();}if(e.target.closest('[data-hub-close]'))el.querySelector('dialog').close();if(e.target.closest('[data-hub-download]'))download(d);});
-  const slide=el.closest('.slide');new MutationObserver(()=>{if(slide.hidden){stop();completeTyping();const dialog=el.querySelector('dialog');if(dialog.open)dialog.close();}}).observe(slide,{attributes:true,attributeFilter:['hidden']});
+  const slide=el.closest('.slide');new MutationObserver(()=>{if(slide.hidden){stop();render(0,false);completeTyping();const dialog=el.querySelector('dialog');if(dialog.open)dialog.close();}}).observe(slide,{attributes:true,attributeFilter:['hidden']});
   machines.set(slide,{reset:()=>goto(0),stop:()=>{stop();completeTyping();}});render(0,false);
  }
  const oldReplay=window.replayDemo;window.replayDemo=function(slide){if(machines.has(slide))machines.get(slide).reset();else if(oldReplay)oldReplay(slide);};
